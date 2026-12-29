@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+.env
+.env.*
+.mvn
+docs
+deploy
+src
+mvnw
+mvnw.cmd
+*.md

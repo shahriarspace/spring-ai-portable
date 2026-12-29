@@ -1,0 +1,11 @@
+spring:
+  ai:
+    model:
+      chat: none
+      embedding: none
+
+ai:
+  base-url: http://localhost:11434/v1
+  api-key: mock
+  chat-model: mock
+  embedding-model: mock
