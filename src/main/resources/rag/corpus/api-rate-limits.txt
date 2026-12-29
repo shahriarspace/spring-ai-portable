@@ -1,0 +1,3 @@
+API rate limits
+
+The public API allows 120 requests per minute per API key. The limit is evaluated over a rolling 60-second window. A response with status 429 includes a Retry-After header in seconds. Respect the header before retrying. Retries without the header can extend the block. Read operations share the limit with write operations.

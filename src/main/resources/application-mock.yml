@@ -1,8 +1,14 @@
 spring:
+  datasource:
+    url: jdbc:h2:mem:support;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
   ai:
     model:
       chat: none
       embedding: none
+    vectorstore:
+      type: none
 
 ai:
   base-url: http://localhost:11434/v1

@@ -2,17 +2,18 @@
 
 Sample application for the **Spring AI for Java Developers** blog series.
 
-Status: Phase 0 baseline and Part 2 sessions verified. The repository contains a small support assistant with Spring Boot `4.2.1`, Spring AI `2.1.1`, Java `21`, a deterministic mock profile, a manual local Ollama path, a container image, a minimal kind deployment, and Spring AI Session API chat endpoints. Later article tasks add RAG, Helm, and supply-chain checks.
+Status: Phase 0 baseline, Part 2 sessions, and Part 3 RAG verified. The repository contains a small support assistant with Spring Boot `4.2.1`, Spring AI `2.1.1`, Java `21`, a deterministic mock profile, a manual local Ollama path, a container image, a minimal kind deployment, Spring AI Session API chat endpoints, and pgvector-backed RAG endpoints. Later article tasks add Helm and supply-chain checks.
 
 ## What this repository contains
 
 - One evolving support-assistant sample built with Spring Boot and Spring AI.
 - Provider-neutral application code using Spring AI interfaces such as `ChatClient`, `SessionService`, and later `EmbeddingModel` and `VectorStore`.
 - Stateful chat with Spring AI Session API (`SessionAdvisors`, JDBC repository, compaction) plus a streaming endpoint.
-- Deterministic mock AI tests for CI and local verification.
-- A manual local Ollama smoke path.
+- RAG with `VectorStore`: text/markdown ingestion, deterministic chunk ids, idempotent reindex, embedding-model lock, topK/threshold/source filter retrieval, citations, and a fixed no-context reply.
+- Deterministic mock AI tests for CI and local verification (H2, `SimpleVectorStore`, hashing embeddings, fake `ChatModel`).
+- A manual local Ollama smoke path with PostgreSQL/pgvector.
 - A minimal container image and kind manifest using the mock profile.
-- Planned for later parts: pgvector-backed RAG, Helm chart, SBOM, and image scanning.
+- Planned for later parts: Helm chart, SBOM, and image scanning.
 
 ## Verified baseline
 
@@ -20,9 +21,10 @@ Status: Phase 0 baseline and Part 2 sessions verified. The repository contains a
 - Spring Boot `4.2.1`
 - Spring AI `2.1.1`
 - Maven wrapper `3.9.11`
-- Mock tests: 10 passed
+- Mock tests: 17 passed
 - Manual Ollama smoke, Docker build, and kind deployment: see `docs/verification/phase-0.md`
 - Part 2 session tests and packaged mock smoke: see `docs/verification/part-2-sessions.md`
+- Part 3 RAG tests, pgvector setup, and local Ollama smoke: see `docs/verification/part-3-rag.md`
 
 ## Run locally
 
@@ -39,7 +41,21 @@ Run the mock profile without any AI service:
 java -jar target\spring-ai-portable-0.1.0-SNAPSHOT.jar --spring.profiles.active=mock
 ```
 
-The mock profile disables Spring AI OpenAI auto-configuration and supplies a fake `ChatModel`. Tests and Kubernetes use this profile.
+The mock profile disables Spring AI OpenAI and pgvector auto-configuration, uses H2 for sessions and `RAG_SOURCE`/`RAG_INDEX_LOCK`, and supplies a fake `ChatModel`, `SimpleVectorStore`, and deterministic hashing embeddings. Tests and Kubernetes use this profile.
+
+The default profile needs PostgreSQL with the `vector` extension:
+
+```powershell
+docker run -d --name spring-ai-pgvector -p 55432:5432 `
+  -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=springai `
+  pgvector/pgvector:pg17
+```
+
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:55432/springai"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "postgres"
+```
 
 ## Environment contract
 
@@ -72,7 +88,7 @@ curl.exe -sS -X POST http://localhost:8080/api/support/answer `
   -d '{"question":"How do I reset my password?"}'
 ```
 
-Stateful chat keeps history in a Spring AI session. The sample uses embedded H2 with the JDBC session repository:
+Stateful chat keeps history in a Spring AI session. The default profile uses PostgreSQL; the mock profile uses embedded H2 with the same JDBC session repository:
 
 ```powershell
 curl.exe -sS -X POST http://localhost:8080/api/support/conversations/demo-1/messages `
@@ -89,7 +105,19 @@ curl.exe -sS -N -X POST http://localhost:8080/api/support/conversations/demo-1/m
   -d '{"question":"Stream one reply."}'
 ```
 
-The conversation ID is required in the path. The same ID continues a conversation; a different ID starts an isolated history. The sample keeps the last two turns in the active view after four turns or 500 estimated tokens, while the append-only session log keeps all events. Replace embedded H2 with a shared JDBC database before running multiple replicas.
+The conversation ID is required in the path. The same ID continues a conversation; a different ID starts an isolated history. The sample keeps the last two turns in the active view after four turns or 500 estimated tokens, while the append-only session log keeps all events. Run multiple replicas on a shared JDBC database.
+
+RAG indexes `src/main/resources/rag/corpus/*.md` and `*.txt`. Reindex and ask with the default profile plus PostgreSQL/pgvector and Ollama:
+
+```powershell
+curl.exe -sS -X POST "http://localhost:8080/api/rag/reindex?force=true"
+
+curl.exe -sS -X POST http://localhost:8080/api/rag/answer `
+  -H "Content-Type: application/json" `
+  -d '{"question":"How many API requests per minute are allowed?","source":"api-rate-limits.txt"}'
+```
+
+Reindex is idempotent for unchanged content. A different `AI_EMBEDDING_MODEL` or dimension set returns HTTP 409 unless you call `?force=true`, which removes known source chunks and rebuilds the index. The answer response includes citations; an empty retrieval returns a fixed no-context reply without calling the chat model. Citations show provenance, not truth; RAG does not prevent hallucination.
 
 Health endpoints: `/actuator/health`, `/actuator/health/readiness`, and `/actuator/health/liveness`.
 
@@ -108,7 +136,7 @@ kubectl --context kind-spring-ai-portable rollout status deployment/spring-ai-po
 kubectl --context kind-spring-ai-portable port-forward svc/spring-ai-portable 18080:8080
 ```
 
-The kind manifest sets `SPRING_PROFILES_ACTIVE=mock`. It does not route pods to Ollama on the Windows host. Delete the cluster with `kind delete cluster --name spring-ai-portable`.
+The kind manifest sets `SPRING_PROFILES_ACTIVE=mock`. It uses H2 and in-memory vectors, does not route pods to Ollama or PostgreSQL on the host, and does not persist sessions or vectors. Delete the cluster with `kind delete cluster --name spring-ai-portable`.
 
 ## Low-code rules
 
