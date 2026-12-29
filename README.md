@@ -2,16 +2,17 @@
 
 Sample application for the **Spring AI for Java Developers** blog series.
 
-Status: Phase 0 baseline verified. The repository contains a small support assistant with Spring Boot `4.2.1`, Spring AI `2.1.1`, Java `21`, a deterministic mock profile, a manual local Ollama path, a container image, and a minimal kind deployment. Later article tasks add sessions, RAG, Helm, and supply-chain checks.
+Status: Phase 0 baseline and Part 2 sessions verified. The repository contains a small support assistant with Spring Boot `4.2.1`, Spring AI `2.1.1`, Java `21`, a deterministic mock profile, a manual local Ollama path, a container image, a minimal kind deployment, and Spring AI Session API chat endpoints. Later article tasks add RAG, Helm, and supply-chain checks.
 
 ## What this repository contains
 
 - One evolving support-assistant sample built with Spring Boot and Spring AI.
-- Provider-neutral application code using Spring AI interfaces such as `ChatClient`; later parts add `EmbeddingModel`, `VectorStore`, and Spring AI sessions.
+- Provider-neutral application code using Spring AI interfaces such as `ChatClient`, `SessionService`, and later `EmbeddingModel` and `VectorStore`.
+- Stateful chat with Spring AI Session API (`SessionAdvisors`, JDBC repository, compaction) plus a streaming endpoint.
 - Deterministic mock AI tests for CI and local verification.
 - A manual local Ollama smoke path.
 - A minimal container image and kind manifest using the mock profile.
-- Planned for later parts: pgvector-backed RAG, Spring AI Session API, Helm chart, SBOM, and image scanning.
+- Planned for later parts: pgvector-backed RAG, Helm chart, SBOM, and image scanning.
 
 ## Verified baseline
 
@@ -19,8 +20,9 @@ Status: Phase 0 baseline verified. The repository contains a small support assis
 - Spring Boot `4.2.1`
 - Spring AI `2.1.1`
 - Maven wrapper `3.9.11`
-- Mock tests: 4 passed
+- Mock tests: 10 passed
 - Manual Ollama smoke, Docker build, and kind deployment: see `docs/verification/phase-0.md`
+- Part 2 session tests and packaged mock smoke: see `docs/verification/part-2-sessions.md`
 
 ## Run locally
 
@@ -69,6 +71,25 @@ curl.exe -sS -X POST http://localhost:8080/api/support/answer `
   -H "Content-Type: application/json" `
   -d '{"question":"How do I reset my password?"}'
 ```
+
+Stateful chat keeps history in a Spring AI session. The sample uses embedded H2 with the JDBC session repository:
+
+```powershell
+curl.exe -sS -X POST http://localhost:8080/api/support/conversations/demo-1/messages `
+  -H "Content-Type: application/json" `
+  -d '{"question":"My invoice shows the wrong plan."}'
+
+curl.exe -sS -X POST http://localhost:8080/api/support/conversations/demo-1/messages `
+  -H "Content-Type: application/json" `
+  -d '{"question":"Can you repeat that?"}'
+
+curl.exe -sS -N -X POST http://localhost:8080/api/support/conversations/demo-1/messages/stream `
+  -H "Content-Type: application/json" `
+  -H "Accept: text/event-stream" `
+  -d '{"question":"Stream one reply."}'
+```
+
+The conversation ID is required in the path. The same ID continues a conversation; a different ID starts an isolated history. The sample keeps the last two turns in the active view after four turns or 500 estimated tokens, while the append-only session log keeps all events. Replace embedded H2 with a shared JDBC database before running multiple replicas.
 
 Health endpoints: `/actuator/health`, `/actuator/health/readiness`, and `/actuator/health/liveness`.
 

@@ -1,6 +1,8 @@
 spring:
   application:
     name: spring-ai-portable
+  datasource:
+    url: jdbc:h2:mem:support;DB_CLOSE_DELAY=-1
   ai:
     openai:
       base-url: ${ai.base-url}
@@ -9,6 +11,11 @@ spring:
         model: ${ai.chat-model}
       embedding:
         model: ${ai.embedding-model}
+    session:
+      time-to-live: 7d
+      repository:
+        jdbc:
+          initialize-schema: always
 
 server:
   port: 8080
