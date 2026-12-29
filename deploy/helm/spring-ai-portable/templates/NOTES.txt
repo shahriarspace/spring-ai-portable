@@ -1,0 +1,12 @@
+Spring AI Portable is deployed with profile "{{ .Values.profile }}".
+
+Forward the service locally:
+
+  kubectl port-forward svc/{{ include "spring-ai-portable.fullname" . }} 8080:{{ .Values.service.port }}
+
+Check health:
+
+  curl.exe http://localhost:8080/actuator/health/readiness
+
+The mock profile uses in-memory H2 and SimpleVectorStore. Data is lost when the pod restarts.
+For the default profile, create a Secret with DB_URL, DB_USERNAME, DB_PASSWORD, AI_BASE_URL, AI_API_KEY, AI_CHAT_MODEL, AI_EMBEDDING_MODEL and set existingSecret.

@@ -1,12 +1,12 @@
 .git
+.gitignore
 .idea
 .vscode
 .env
 .env.*
-.mvn
+!.env.example
 docs
 deploy
-src
-mvnw
-mvnw.cmd
+target
 *.md
+*.log

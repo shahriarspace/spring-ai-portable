@@ -1,0 +1,7 @@
+apiVersion: v2
+name: spring-ai-portable
+description: Portable Spring AI support assistant for the Spring AI for Java Developers series
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"
