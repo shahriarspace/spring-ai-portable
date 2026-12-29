@@ -60,10 +60,6 @@
       <artifactId>spring-ai-starter-vector-store-pgvector</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.springframework.ai</groupId>
-      <artifactId>spring-ai-markdown-document-reader</artifactId>
-    </dependency>
-    <dependency>
       <groupId>com.h2database</groupId>
       <artifactId>h2</artifactId>
       <scope>runtime</scope>

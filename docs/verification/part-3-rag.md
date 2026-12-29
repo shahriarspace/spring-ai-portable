@@ -4,7 +4,7 @@ Date: 2026-12-29. Environment: Windows host, JDK 21 (`21.0.13.1`), Spring Boot `
 
 ## What was added
 
-- `spring-ai-starter-vector-store-pgvector`, `spring-ai-markdown-document-reader`, and the PostgreSQL JDBC driver.
+- `spring-ai-starter-vector-store-pgvector` and the PostgreSQL JDBC driver.
 - Default profile uses PostgreSQL for Spring AI sessions and the pgvector `vector_store` table (`initialize-schema: true`, `dimensions: 1024`, `id-type: TEXT`, `index-type: HNSW`, `distance-type: COSINE_DISTANCE`).
 - Mock profile keeps H2 for sessions, sets `spring.ai.vectorstore.type: none`, and supplies `SimpleVectorStore` plus a deterministic `HashingEmbeddingModel` with 1024 dimensions. No network is used.
 - `rag.corpus` resources: four Markdown files and one plain-text file under `src/main/resources/rag/corpus/`.

@@ -9,7 +9,7 @@ Status: Phase 0 baseline, Part 2 sessions, and Part 3 RAG verified. The reposito
 - One evolving support-assistant sample built with Spring Boot and Spring AI.
 - Provider-neutral application code using Spring AI interfaces such as `ChatClient`, `SessionService`, and later `EmbeddingModel` and `VectorStore`.
 - Stateful chat with Spring AI Session API (`SessionAdvisors`, JDBC repository, compaction) plus a streaming endpoint.
-- RAG with `VectorStore`: text/markdown ingestion, deterministic chunk ids, idempotent reindex, embedding-model lock, topK/threshold/source filter retrieval, citations, and a fixed no-context reply.
+- RAG with `VectorStore`: Markdown and plain-text ingestion, deterministic chunk ids, idempotent reindex, embedding-model lock, topK/threshold/source filter retrieval, citations, and a fixed no-context reply.
 - Deterministic mock AI tests for CI and local verification (H2, `SimpleVectorStore`, hashing embeddings, fake `ChatModel`).
 - A manual local Ollama smoke path with PostgreSQL/pgvector.
 - A minimal container image and kind manifest using the mock profile.
