@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portable Spring AI core and provider boundary — Diagram Design</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f6f3ee; --color-paper-2: #ece7df; --color-ink: #1c1917;
+      --color-muted: #5c5650; --color-soft: #6b6560; --color-rule: rgba(28,25,23,0.12);
+      --color-rule-solid: #d6d0c7; --color-accent: #9a3412;
+      --color-accent-tint: rgba(154,52,18,0.08); --color-link: #475569;
+      --font-sans: 'IBM Plex Sans', sans-serif; --font-serif: 'Source Serif 4', serif; --font-mono: 'IBM Plex Mono', monospace;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); min-height: 100vh; padding: 3rem 2rem; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    .header { margin-bottom: 2rem; }
+    .header-eyebrow { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.75rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.75rem, 2.4vw + 1rem, 2.25rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 0.6rem; }
+    .subtitle { font-size: 1rem; line-height: 1.55; color: var(--color-muted); max-width: 64ch; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+    .footer { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-rule); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--color-soft); display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <p class="header-eyebrow">Spring Boot — Spring AI boundary</p>
+      <h1>Portable Spring AI core and provider boundary</h1>
+      <p class="subtitle">The chat endpoint and assistant stay on ChatClient. A profile selects a deterministic mock model or the OpenAI-compatible provider path configured from environment variables.</p>
+    </div>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="spring-ai-portable-boundary-title spring-ai-portable-boundary-desc">
+  <title id="spring-ai-portable-boundary-title">Portable Spring AI core and provider boundary</title>
+  <desc id="spring-ai-portable-boundary-desc">Architecture diagram: an HTTP client calls SupportController, which calls SupportAssistant with ChatClient. The mock profile reaches MockChatModel in tests and kind. The default profile uses the OpenAI-compatible endpoint backed by provider configuration from AI environment variables.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5c5650"/></marker>
+    <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9a3412"/></marker>
+    <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f6f3ee"/>
+
+  <!-- Arrows first (behind boxes) -->
+  <line x1="168" y1="300" x2="216" y2="300" stroke="#475569" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+  <line x1="376" y1="300" x2="440" y2="300" stroke="#9a3412" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+  <path d="M 632,276 H 668 Q 676,276 676,268 V 188 Q 676,180 684,180 H 736"
+        fill="none" stroke="#5c5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M 632,324 H 668 Q 676,324 676,332 V 416 Q 676,424 684,424 H 736"
+        fill="none" stroke="#5c5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <path d="M 584,480 H 688 Q 696,480 696,472 V 464 Q 696,456 704,456 H 736"
+        fill="none" stroke="#5c5650" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+  <!-- Arrow labels (masks first, then text) -->
+  <rect x="174" y="282" width="36" height="12" rx="2" fill="#f6f3ee"/>
+  <text x="192" y="291" fill="#475569" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">POST</text>
+
+  <rect x="384" y="280" width="48" height="12" rx="2" fill="#f6f3ee"/>
+  <text x="408" y="289" fill="#9a3412" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">PROMPT</text>
+
+  <rect x="620" y="216" width="48" height="12" rx="2" fill="#f6f3ee"/>
+  <text x="644" y="225" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MOCK</text>
+
+  <rect x="608" y="364" width="60" height="12" rx="2" fill="#f6f3ee"/>
+  <text x="638" y="373" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">DEFAULT</text>
+
+  <rect x="600" y="458" width="52" height="12" rx="2" fill="#f6f3ee"/>
+  <text x="626" y="467" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace" text-anchor="middle" letter-spacing="0.06em">CONFIG</text>
+
+  <!-- Node: HTTP client -->
+  <rect x="40" y="264" width="128" height="72" rx="6" fill="#f6f3ee"/>
+  <rect x="40" y="264" width="128" height="72" rx="6" fill="rgba(28,25,23,0.03)" stroke="rgba(28,25,23,0.30)" stroke-width="1"/>
+  <text x="104" y="296" fill="#1c1917" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">HTTP client</text>
+  <text x="104" y="314" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">JSON request</text>
+
+  <!-- Node: SupportController -->
+  <rect x="216" y="264" width="160" height="72" rx="6" fill="#f6f3ee"/>
+  <rect x="216" y="264" width="160" height="72" rx="6" fill="#ffffff" stroke="#1c1917" stroke-width="1"/>
+  <text x="296" y="296" fill="#1c1917" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">SupportController</text>
+  <text x="296" y="314" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">POST /api/support/answer</text>
+
+  <!-- Node: SupportAssistant (focal) -->
+  <rect x="440" y="248" width="192" height="104" rx="6" fill="#f6f3ee"/>
+  <rect x="440" y="248" width="192" height="104" rx="6" fill="rgba(154,52,18,0.08)" stroke="#9a3412" stroke-width="1.2"/>
+  <text x="536" y="290" fill="#1c1917" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">SupportAssistant</text>
+  <text x="536" y="308" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">ChatClient</text>
+  <text x="536" y="324" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">Spring AI interface</text>
+
+  <!-- Node: MockChatModel -->
+  <rect x="736" y="136" width="184" height="80" rx="6" fill="#f6f3ee"/>
+  <rect x="736" y="136" width="184" height="80" rx="6" fill="#ffffff" stroke="#1c1917" stroke-width="1"/>
+  <text x="828" y="170" fill="#1c1917" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">MockChatModel</text>
+  <text x="828" y="188" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">@Profile("mock")</text>
+  <text x="828" y="202" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">tests + kind</text>
+
+  <!-- Node: OpenAI-compatible endpoint -->
+  <rect x="736" y="392" width="184" height="80" rx="6" fill="#f6f3ee"/>
+  <rect x="736" y="392" width="184" height="80" rx="6" fill="rgba(28,25,23,0.03)" stroke="rgba(28,25,23,0.30)" stroke-width="1"/>
+  <text x="828" y="426" fill="#1c1917" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">OpenAI-compatible API</text>
+  <text x="828" y="444" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">Ollama or cloud</text>
+
+  <!-- Node: Provider contract -->
+  <rect x="240" y="436" width="344" height="72" rx="6" fill="#f6f3ee"/>
+  <rect x="240" y="436" width="344" height="72" rx="6" fill="#ffffff" stroke="#5c5650" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="412" y="468" fill="#1c1917" font-size="12" font-weight="600" font-family="'IBM Plex Sans', sans-serif" text-anchor="middle">Provider contract</text>
+  <text x="412" y="486" fill="#5c5650" font-size="9" font-family="'IBM Plex Mono', monospace" text-anchor="middle">AI_* env → ai.* → spring.ai.openai.*</text>
+
+  <!-- Legend -->
+  <line x1="40" y1="548" x2="920" y2="548" stroke="rgba(28,25,23,0.10)" stroke-width="0.8"/>
+  <text x="40" y="566" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+  <rect x="40" y="576" width="24" height="12" rx="2" fill="rgba(154,52,18,0.08)" stroke="#9a3412" stroke-width="1"/>
+  <text x="72" y="586" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace">Portable core</text>
+  <rect x="176" y="576" width="24" height="12" rx="2" fill="#ffffff" stroke="#1c1917" stroke-width="1"/>
+  <text x="208" y="586" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace">Adapter / config</text>
+  <line x1="336" y1="582" x2="364" y2="582" stroke="#5c5650" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="372" y="586" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace">Runtime call</text>
+  <line x1="464" y1="582" x2="492" y2="582" stroke="#5c5650" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="500" y="586" fill="#5c5650" font-size="8" font-family="'IBM Plex Mono', monospace">Configuration</text>
+</svg>
+    </div>
+    <div class="footer">
+      <span>Portable Spring AI core and provider boundary</span>
+      <span>Diagram Design — Shahriar Robbani</span>
+    </div>
+  </div>
+</body>
+</html>

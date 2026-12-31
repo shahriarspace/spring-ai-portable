@@ -11,6 +11,12 @@ One Spring Boot `4.2.1` + Spring AI `2.1.1` support assistant for the **Spring A
 
 **`mock` is a deterministic test profile, not a fake demo.** The `default` profile uses the same controllers and services to call a real model endpoint. See the verification evidence and limits below.
 
+## Architecture
+
+[![Architecture diagram: HTTP client, SupportController, SupportAssistant with ChatClient, MockChatModel for tests and kind, and the OpenAI-compatible API for the default profile](docs/diagrams/spring-ai-portable-boundary.svg)](docs/diagrams/spring-ai-portable-boundary.svg)
+
+The HTTP client calls `SupportController`, which calls `SupportAssistant` through `ChatClient`. The `mock` profile routes `ChatClient` to `MockChatModel` for tests and kind. The `default` profile routes it to an OpenAI-compatible endpoint configured through the `AI_*` environment variables. The [editable diagram source](docs/diagrams/spring-ai-portable-boundary.html) is in `docs/diagrams/`; click the image for the full-size SVG.
+
 ## Verified evidence
 
 Recorded on 2026-12-29. Details are in [`docs/verification/`](docs/verification/).
