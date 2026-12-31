@@ -28,6 +28,19 @@ Status: Phase 0 baseline, Part 2 sessions, Part 3 RAG, and Part 4 Kubernetes dep
 - Part 3 RAG tests, pgvector setup, and local Ollama smoke: see `docs/verification/part-3-rag.md`
 - Part 4 multi-stage image, Helm chart, kind deployment, and SBOM checks: see `docs/verification/part-4-kubernetes.md`
 
+## Mock profile vs real provider
+
+The `mock` profile is not a fake product demo. It is a deterministic test profile: it uses H2, `SimpleVectorStore`, hashing embeddings, and a fake `ChatModel` so tests and kind smoke runs need no network, API key, or external database. CI and local tests run against this profile.
+
+The default profile uses the same controllers and services with a real OpenAI-compatible chat and embedding endpoint plus PostgreSQL with pgvector. Spring Boot maps `AI_BASE_URL`, `AI_API_KEY`, `AI_CHAT_MODEL`, and `AI_EMBEDDING_MODEL` to Spring AI's OpenAI-compatible properties; `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` configure PostgreSQL.
+
+Verified on 2026-12-29 (see `docs/verification/phase-0.md` and `docs/verification/part-3-rag.md`):
+
+- Phase 0: the default profile against local Ollama returned `{"answer":"portable ready"}` for the smoke prompt.
+- Part 3: the default profile with PostgreSQL 17 + pgvector and local Ollama (`mistral:7b` chat, `bge-m3` embeddings, 1024 dimensions) indexed 7 chunks and returned cited answers.
+
+This is not proof that every provider or API key works. An API key alone is not enough: the default profile also needs a reachable PostgreSQL database with pgvector, a compatible OpenAI-style endpoint, available chat and embedding models, and matching embedding dimensions (`rag.embedding-dimensions` defaults to 1024; change it when your embedding model differs). The default profile was smoke-tested on the host, not deployed with Helm in kind, and it is not a production security or evaluation claim.
+
 ## Run locally
 
 All commands below need JDK 21. On Windows, make sure `JAVA_HOME` and `PATH` point to JDK 21, or set them for the current shell.
